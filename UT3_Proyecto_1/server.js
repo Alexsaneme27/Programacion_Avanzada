@@ -1,4 +1,5 @@
 const http = require('node:http');
+const mysql = require('mysql2/promise');
 const { readFile } = require('node:fs/promises');
 const path = require('node:path');
 
@@ -8,8 +9,18 @@ const pages = new Map([
   ['/documentacion', 'documentacion.html'],
 ]);
 
+const pool = mysql.createPool({
+  host: process.env.DB_HOST,
+  port: Number(process.env.DB_PORT),
+  user: process.env.DB_USER,
+  password: process.env.DB_PASSWORD,
+  database: process.env.DB_NAME,
+  allowPublicKeyRetrieval: process.env.DB_HOST === '127.0.0.1',
+});
+
 const server = http.createServer(async (request, response) => {
   const pathname = request.url.split('?')[0];
+  const [filas] = await pool.query('SELECT * FROM reparaciones');
   const page = pages.get(pathname);
 
   if (!page) {
