@@ -20,7 +20,26 @@ const pool = mysql.createPool({
 
 const server = http.createServer(async (request, response) => {
   const pathname = request.url.split('?')[0];
-  const [filas] = await pool.query('SELECT * FROM reparaciones');
+  
+  if (request.method === 'GET' && pathname === '/reparaciones') {
+  try {
+    const [filas] = await pool.query('SELECT * FROM reparaciones');
+
+    response.writeHead(200, {
+      'Content-Type': 'application/json; charset=utf-8',
+    });
+    response.end(JSON.stringify(filas));
+  } catch (error) {
+    console.error(error);
+    response.writeHead(500, {
+      'Content-Type': 'text/plain; charset=utf-8',
+    });
+    response.end('Error al consultar las reparaciones');
+  }
+
+  return;
+}
+
   const page = pages.get(pathname);
 
   if (!page) {
