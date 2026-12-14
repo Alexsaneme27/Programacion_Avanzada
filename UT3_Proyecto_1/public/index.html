@@ -10,12 +10,11 @@
     <h1>Taller de bicicletas</h1>
     <p>Gestión de las reparaciones del taller.</p>
     <h2>Entrada de una bicicleta</h2>
-    <p>El registro de reparaciones estará disponible en el sprint 2.</p>
-    <form>
+    <form action="/reparaciones" method="POST">
       <p><label>Nombre del cliente <input name="cliente" required></label></p>
       <p><label>Modelo de bicicleta <input name="bicicleta" required></label></p>
       <p><label>Avería <textarea name="averia" required></textarea></label></p>
-      <button type="submit" disabled>Registrar reparación</button>
+      <button type="submit">Registrar reparación</button>
     </form>
     <p><a href="/documentacion">Documentación del proyecto</a></p>
   </main>

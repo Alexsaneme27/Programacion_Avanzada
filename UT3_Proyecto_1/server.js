@@ -40,6 +40,46 @@ const server = http.createServer(async (request, response) => {
   return;
 }
 
+  if (request.method === 'POST' && pathname === '/reparaciones') {
+    try {
+      const chunks = [];
+      let bytes = 0;
+      for await (const chunk of request.iterator({ destroyOnReturn: false })) {
+        bytes += chunk.length;
+        if (bytes > 64 * 1024) {
+          request.resume();
+          response.writeHead(413, { 'Content-Type': 'text/plain; charset=utf-8' });
+          response.end('El formulario es demasiado grande');
+          return;
+        }
+        chunks.push(chunk);
+      }
+
+      const datos = new URLSearchParams(Buffer.concat(chunks).toString('utf8'));
+      const cliente = datos.get('cliente')?.trim();
+      const bicicleta = datos.get('bicicleta')?.trim();
+      const averia = datos.get('averia')?.trim();
+
+      if (!cliente || !bicicleta || !averia || cliente.length > 100 || bicicleta.length > 100) {
+        response.writeHead(400, { 'Content-Type': 'text/plain; charset=utf-8' });
+        response.end('Completa los tres campos. El cliente y la bicicleta admiten hasta 100 caracteres.');
+        return;
+      }
+
+      await pool.execute(
+        'INSERT INTO reparaciones (cliente, bicicleta, averia) VALUES (?, ?, ?)',
+        [cliente, bicicleta, averia],
+      );
+      response.writeHead(303, { Location: '/reparaciones' });
+      response.end();
+    } catch (error) {
+      console.error(error);
+      response.writeHead(500, { 'Content-Type': 'text/plain; charset=utf-8' });
+      response.end('Error al registrar la reparación');
+    }
+    return;
+  }
+
   const page = pages.get(pathname);
 
   if (!page) {
